@@ -6,7 +6,8 @@
   const fresh={ref_code:q.get('ref')||'',source:q.get('utm_source')||'',medium:q.get('utm_medium')||'',campaign:q.get('utm_campaign')||'',landing:location.pathname,t:Date.now()};
   if(fresh.ref_code||fresh.source){if(!ref)ref=fresh;try{localStorage.setItem(KEY,JSON.stringify(ref))}catch(e){}}
   window.dataLayer=window.dataLayer||[];
-  const push=(event,p={})=>window.dataLayer.push(Object.assign({event,ref_code:ref?.ref_code||''},p));
+  // Sends each event to GA4 through gtag (set up in the page head). Skipped when ?notrack=1 was used.
+  const push=(event,p={})=>{if(window.LIIBG_NOTRACK||typeof window.gtag!=='function')return;window.gtag('event',event,Object.assign({ref_code:ref?.ref_code||''},p));};
   if(fresh.ref_code||fresh.source)push('referral_landing',{source:fresh.source,medium:fresh.medium,campaign:fresh.campaign});
   document.querySelectorAll('[data-cta]').forEach(a=>a.addEventListener('click',()=>push('cta_click',{cta_location:a.dataset.cta})));
   document.querySelectorAll('a[href^="mailto:"]').forEach(a=>a.addEventListener('click',()=>push('email_click')));
